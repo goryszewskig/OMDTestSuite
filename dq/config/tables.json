@@ -1,0 +1,39 @@
+{
+  "tables": [
+    {
+      "fqn": "mysql_service.mydb.orders",
+      "trigger": true,
+      "custom_tests": [
+        {
+          "name": "orders_customers_referential_integrity",
+          "description": "Każde orders.customer_id musi istnieć w customers",
+          "sql": "SELECT COUNT(*) FROM orders o LEFT JOIN customers c ON o.customer_id = c.id WHERE c.id IS NULL",
+          "dimension": "quality.consistency"
+        },
+        {
+          "name": "orders_status_valid_values",
+          "description": "Status zamówienia musi być jedną z dozwolonych wartości",
+          "sql": "SELECT COUNT(*) FROM orders WHERE status NOT IN ('pending','confirmed','shipped','delivered','cancelled')",
+          "dimension": "quality.accuracy"
+        }
+      ]
+    },
+    {
+      "fqn": "mysql_service.mydb.customers",
+      "trigger": true,
+      "custom_tests": [
+        {
+          "name": "customers_email_format",
+          "description": "Email musi zawierać @ i domenę",
+          "sql": "SELECT COUNT(*) FROM customers WHERE email NOT REGEXP '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$'",
+          "dimension": "quality.accuracy"
+        }
+      ]
+    },
+    {
+      "fqn": "mysql_service.mydb.products",
+      "trigger": false,
+      "custom_tests": []
+    }
+  ]
+}
